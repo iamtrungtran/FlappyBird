@@ -1,0 +1,72 @@
+name: Build Windows EXE & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pillow
+
+      - name: Build FlappyBird.exe
+        run: |
+          pyinstaller --onefile --windowed --name FlappyBird --icon=sprites/icon.png --add-data "sprites;sprites" --add-data "audio;audio" main.py
+
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/FlappyBird.exe")) {
+            Write-Error "dist/FlappyBird.exe was not generated."
+            exit 1
+          }
+          Get-Item "dist/FlappyBird.exe" | Select-Object Name, Length
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlappyBird-Windows-exe
+          path: dist/FlappyBird.exe
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $notes = @"
+          ## Flappy Bird $tag
+
+          ### Tải về & Chơi ngay (Windows)
+          - Tải file **`FlappyBird.exe`** bên dưới và chạy trực tiếp, không cần cài đặt Python.
+          - Nếu Windows SmartScreen hiện cảnh báo, chọn **More info -> Run anyway**.
+
+          ### Điều khiển
+          - `Space` hoặc `Chuột trái`: Bay lên
+          - `Enter`: Chơi lại sau khi Game Over
+          "@
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/FlappyBird.exe --clobber
+          } else {
+            gh release create $tag dist/FlappyBird.exe --title "Flappy Bird $tag" --notes $notes
+          }

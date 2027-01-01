@@ -1,34 +1,43 @@
+import os
 import pygame
 import sys
 import random
+
+
+def resource_path(relative_path):
+    """Get absolute path to resource, works for dev and for PyInstaller."""
+    base_path = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_path, relative_path)
+
+
 pygame.init()
 
 #Screen
 screen = pygame.display.set_mode((576, 1024))
 clock = pygame.time.Clock()
 font = pygame.font.SysFont('04b_19', 30)
-icon = pygame.image.load('sprites/icon.png')
-background = pygame.image.load('sprites/background-night.png')
+icon = pygame.image.load(resource_path('sprites/icon.png'))
+background = pygame.image.load(resource_path('sprites/background-night.png'))
 background = pygame.transform.scale2x(background)
 pygame.display.set_caption("Plappy Bird - VS020809")
 pygame.display.set_icon(icon)
 game_active = True  #Biến để kiểm soát trạng thái game
 #Floor
-floor = pygame.image.load('sprites/base.png')
+floor = pygame.image.load(resource_path('sprites/base.png'))
 floor = pygame.transform.scale2x(floor)
 floor_x = 0
 #Bird
-bird = pygame.image.load('sprites/bluebird-midflap.png')
+bird = pygame.image.load(resource_path('sprites/bluebird-midflap.png'))
 bird = pygame.transform.scale2x(bird)
 bird_rect = bird.get_rect(center = (150, 512))
 gravity = 0.1
 bird_movement = 0
 #Pipe
-pipe = pygame.image.load('sprites/pipe-red.png')
+pipe = pygame.image.load(resource_path('sprites/pipe-red.png'))
 pipe = pygame.transform.scale2x(pipe)
 pipe_y = random.randint(1024, 1300)
 pipe_x = 628
-pipetop = pygame.image.load('sprites/pipe-red.png')
+pipetop = pygame.image.load(resource_path('sprites/pipe-red.png'))
 pipetop = pygame.transform.scale2x(pipetop)
 pipe_top = pygame.transform.flip(pipetop, False, True)
 gap = 1150 #Khoảng cách chim bay qua
@@ -37,13 +46,13 @@ pipetop_x = 628
 speed = 2
 #Các thành phần trong game
 score = 0
-sound_score = pygame.mixer.Sound('audio/point.wav')
-game_Over = pygame.image.load('sprites/gameover.png')
+sound_score = pygame.mixer.Sound(resource_path('audio/point.wav'))
+game_Over = pygame.image.load(resource_path('sprites/gameover.png'))
 game_Over = pygame.transform.scale2x(game_Over)
 gameOver_rect = game_Over.get_rect(center=(576/2,1024/2))
-hit_sound = pygame.mixer.Sound('audio/hit.wav')
-wing_sound = pygame.mixer.Sound('audio/wing.wav')
-die_sound = pygame.mixer.Sound('audio/die.wav')
+hit_sound = pygame.mixer.Sound(resource_path('audio/hit.wav'))
+wing_sound = pygame.mixer.Sound(resource_path('audio/wing.wav'))
+die_sound = pygame.mixer.Sound(resource_path('audio/die.wav'))
 hearts = 3
 
 while True:
